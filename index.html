@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>User Cards - AJAX Example</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #294265;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #ffffff;
+    }
+    #message {
+      text-align: center;
+      font-size: 18px;
+      color: #fffbfb;
+      margin: 35px 0;
+    }
+    .container {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 70px;
+    }
+    .card {
+      background: rgb(44, 48, 55);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 4px 10px rgb(122, 126, 135);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 2px 4px 8px rgb(160, 175, 187);
+    }
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 20px;
+      color: #b64c4c;
+    }
+    .card p {
+      margin: 5px 0;
+      font-size: 14px;
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+  <h1>User Details</h1>
+  <div id="message">Loading…</div>
+  <div class="container" id="user-container"></div>
+
+  <script>
+    function loadUsers() {
+      const xhr = new XMLHttpRequest();
+      xhr.open("GET", "https://dummyjson.com/users", true);
+
+      xhr.onload = function () {
+        const message = document.getElementById("message");
+        if (xhr.status === 200) {
+          message.style.display = "none";
+          const data = JSON.parse(xhr.responseText);
+          displayUsers(data.users);
+        } else {
+          message.textContent = "Error: Failed to load data.";
+          message.style.color = "red";
+        }
+      };
+
+      xhr.onerror = function () {
+        document.getElementById("message").textContent = "Network error.";
+        document.getElementById("message").style.color = "red";
+      };
+
+      xhr.send();
+    }
+
+    function displayUsers(users) {
+      const container = document.getElementById("user-container");
+      container.innerHTML = "";
+
+      users.forEach(user => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <h2>${user.firstName} ${user.lastName}</h2>
+          <p><strong>ID:</strong> ${user.id}</p>
+          <p><strong>Email:</strong> ${user.email}</p>
+          <p><strong>Phone:</strong> ${user.phone}</p>
+          <p><strong>City:</strong> ${user.address.city}</p>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // Load users on page load
+    window.onload = loadUsers;
+  </script>
+</body>
+</html>
